@@ -6,7 +6,6 @@ export default defineConfig({
     alias: { '~': path.resolve(import.meta.dirname, 'src') }
   },
   test: {
-    include: ['test/**/*.test.js'],
-    setupFiles: ['test/setup.js']
+    include: ['test/**/*.test.js']
   }
 });

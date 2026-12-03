@@ -1,116 +1,71 @@
 import { saveAs } from 'file-saver';
-import { feature, featureCollection } from '@turf/helpers';
 import { topology } from 'topojson-server';
 import { csvFormat } from 'd3-dsv';
 
-export function removePropsFromObject(obj, props = []) {
-  return Object.keys(obj).reduce((prev, curr) => {
-    if (props.indexOf(curr) === -1) {
-      prev[curr] = obj[curr]; // eslint-disable-line
-    }
+import { omit, GEOMETRY_COLUMN, ID_COLUMN } from './dataset';
 
-    return prev;
-  }, {});
+const JSON_MIME_TYPE = 'text/json;charset=utf-8';
+
+const toPlainRow = (row) => omit(row, [GEOMETRY_COLUMN, ID_COLUMN]);
+
+export function rows2GeoJSON(rows) {
+  return {
+    type: 'FeatureCollection',
+    features: rows.map((row) => {
+      const id = row[ID_COLUMN];
+
+      return {
+        type: 'Feature',
+        ...(id || id === 0 ? { id } : {}),
+        properties: toPlainRow(row),
+        geometry: row[GEOMETRY_COLUMN]
+      };
+    })
+  };
 }
 
-export function stringifyJSON(data) {
-  return JSON.stringify(data);
-}
+const FORMATS = {
+  csv: {
+    extension: 'csv',
+    mimeType: 'text/csv;charset=utf-8',
+    serialize: (rows) => csvFormat(rows.map(toPlainRow))
+  },
+  json: {
+    extension: 'json',
+    mimeType: JSON_MIME_TYPE,
+    serialize: (rows) => JSON.stringify(rows.map(toPlainRow))
+  },
+  geojson: {
+    extension: 'geojson',
+    mimeType: JSON_MIME_TYPE,
+    serialize: (rows) => JSON.stringify(rows2GeoJSON(rows))
+  },
+  topojson: {
+    extension: 'topo.json',
+    mimeType: JSON_MIME_TYPE,
+    serialize: (rows) => JSON.stringify(topology({ data: rows2GeoJSON(rows) }))
+  }
+};
 
-export function formatJSON(data) {
-  const res = data.map((d) => (removePropsFromObject(d, ['__geometry', '__id'])));
-  return stringifyJSON(res);
-}
-
-export function JSON2GeoJSON(data) {
-  const features = data.map((properties) => {
-    const geometry = properties.__geometry;
-    const options = { id: properties.__id };
-    const props = removePropsFromObject(properties, ['__geometry', '__id']);
-
-    return feature(geometry, props, options);
-  });
-
-  return featureCollection(features);
-}
-
-export function formatGeoJSON(data) {
-  const geoJSON = JSON2GeoJSON(data);
-  return stringifyJSON(geoJSON);
-}
-
-export function formatTopoJSON(data) {
-  const geoJSON = JSON2GeoJSON(data);
-  const topoJSON = topology({ data: geoJSON });
-  return stringifyJSON(topoJSON);
-}
-
-export function formatCsv(data) {
-  const res = data.map((d) => removePropsFromObject(d, ['__geometry', '__id']));
-  return csvFormat(res);
-}
-
-export function cleanData(data, options = {}) {
-  let res = data;
-
-  if (options.excludeFields) {
-    res = res.map((d) => removePropsFromObject(d, options.excludeFields));
+// Returns { data, type, name } for a download, or null if the format is unknown.
+export function getDownloadFileData(rows, format, excludeFields = [], fileName = 'output') {
+  if (!Object.prototype.hasOwnProperty.call(FORMATS, format)) {
+    return null;
   }
 
-  return res;
+  const { extension, mimeType, serialize } = FORMATS[format];
+
+  return {
+    data: serialize(rows.map((row) => omit(row, excludeFields))),
+    type: mimeType,
+    name: `${fileName}.${extension}`
+  };
 }
 
-export function getDownloadFileData(data, filetype, excludeFields = [], fileName = 'output') {
-  const dataClean = cleanData(data, {
-    excludeFields
-  });
-
-  let downloadData = null;
-
-  if (filetype === 'geojson') {
-    downloadData = {
-      data: formatGeoJSON(dataClean),
-      type: 'text/json;charset=utf-8',
-      name: `${fileName}.geojson`
-    };
-  }
-
-  if (filetype === 'topojson') {
-    downloadData = {
-      data: formatTopoJSON(dataClean),
-      type: 'text/json;charset=utf-8',
-      name: `${fileName}.topo.json`
-    };
-  }
-
-  if (filetype === 'json') {
-    downloadData = {
-      data: formatJSON(dataClean),
-      type: 'text/json;charset=utf-8',
-      name: `${fileName}.json`
-    };
-  }
-
-  if (filetype === 'csv') {
-    downloadData = {
-      data: formatCsv(dataClean),
-      type: 'text/csv;charset=utf-8',
-      name: `${fileName}.csv`
-    };
-  }
-
-  return downloadData;
-}
-
-export function downloadFile(data, filetype, excludeFields = [], fileName) {
-  const downloadData = getDownloadFileData(data, filetype, excludeFields, fileName);
+export function downloadFile(rows, format, excludeFields, fileName) {
+  const downloadData = getDownloadFileData(rows, format, excludeFields, fileName);
 
   if (downloadData) {
-    const dataBlob = new Blob([downloadData.data], { type: downloadData.type });
-    saveAs(dataBlob, downloadData.name);
+    saveAs(new Blob([downloadData.data], { type: downloadData.type }), downloadData.name);
   }
 }
-
-export default {
-  downloadFile
-};

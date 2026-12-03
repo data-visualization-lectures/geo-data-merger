@@ -20,7 +20,6 @@ const CheckboxLabel = Styled.label`
   display: block;
 `;
 
-/* eslint-disable react/jsx-props-no-spreading */
 const Checkbox = ({
   checked, onChange, label, ...rest
 }) => (

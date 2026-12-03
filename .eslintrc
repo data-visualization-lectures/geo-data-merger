@@ -13,9 +13,6 @@
     "ecmaVersion": 12,
     "sourceType": "module"
   },
-  "globals": {
-    "config": "readonly"
-  },
   "plugins": ["react"],
   "rules": {
     "react/prop-types": "off"

@@ -1,5 +1,4 @@
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
+import React from 'react';
 import styled from 'styled-components';
 
 const StyledSelect = styled.select`
@@ -19,37 +18,19 @@ const StyledSelect = styled.select`
   }
 `;
 
-class Select extends Component {
-  onChange(evt) {
-    this.props.onChange(evt.target.value);
-  }
-
-  render() {
-    return (
-      <StyledSelect
-        onChange={(evt) => this.onChange(evt)}
-        disabled={this.props.disabled}
-        value={this.props.value}
-      >
-        {this.props.options.length === 0 && <option value="default" disabled>{this.props.placeholder}</option>}
-        {this.props.options.map((opt) => (
-          <option value={opt} key={`Select__Option__${opt}`}>{opt}</option>
-        ))}
-      </StyledSelect>
-    );
-  }
-}
-
-Select.propTypes = {
-  options: PropTypes.arrayOf(PropTypes.string),
-  onChange: PropTypes.func,
-  placeholder: PropTypes.string
-};
-
-Select.defaultProps = {
-  options: [],
-  onChange: () => {},
-  placeholder: 'Select...'
-};
+const Select = ({
+  options = [], onChange, placeholder = 'Select...', disabled, value
+}) => (
+  <StyledSelect
+    onChange={(evt) => onChange(evt.target.value)}
+    disabled={disabled}
+    value={value}
+  >
+    {options.length === 0 && <option value="default" disabled>{placeholder}</option>}
+    {options.map((opt) => (
+      <option value={opt} key={opt}>{opt}</option>
+    ))}
+  </StyledSelect>
+);
 
 export default Select;

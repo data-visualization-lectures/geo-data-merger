@@ -1,9 +1,8 @@
-import React, { PureComponent } from 'react';
+import React from 'react';
 import Styled from 'styled-components';
 
 const Textarea = Styled.textarea`
   width: 100%;
-  resize: none;
   padding: 16px;
   border: 1px solid #eee;
   resize: vertical;
@@ -17,17 +16,10 @@ const CopyPasteWrapper = Styled.div`
   height: 200px;
 `;
 
-class CopyPasteTarget extends PureComponent {
-  render() {
-    return (
-      <CopyPasteWrapper>
-        <Textarea
-          placeholder={this.props.placeholder}
-          onChange={this.props.onChange}
-        />
-      </CopyPasteWrapper>
-    );
-  }
-}
+const CopyPasteTarget = ({ placeholder, onChange }) => (
+  <CopyPasteWrapper>
+    <Textarea placeholder={placeholder} onChange={onChange} />
+  </CopyPasteWrapper>
+);
 
 export default CopyPasteTarget;

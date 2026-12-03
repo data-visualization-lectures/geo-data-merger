@@ -1,8 +1,9 @@
-import React, { PureComponent } from 'react';
+import React from 'react';
 import { connect } from 'unistore/react';
 import Styled from 'styled-components';
 
 import SwapIcon from '../../../public/images/swap.svg';
+import config from '~/config';
 import Actions from '~/state/Actions';
 import FileHandler from '~/components/FileHandler';
 import DataTable from '~/components/DataTable';
@@ -24,102 +25,86 @@ const ButtonWrapper = Styled.div`
 
 const step = 0;
 
-function renderError() {
+const SLOTS = [
+  {
+    slot: 'base',
+    dropText: 'ベースとなるファイルをドラッグ、またはクリックして選択してください',
+    textareaPlaceholder: 'ベースとなるデータをコピペしてください'
+  },
+  {
+    slot: 'merge',
+    dropText: '結合させるファイルをドラッグ、またはクリックして選択してください',
+    textareaPlaceholder: '結合させるデータをコピペしてください',
+    tableStyle: { marginLeft: 'auto' }
+  }
+];
+
+const FileChooserSection = ({
+  base, merge, errors, setData, setError, swapData, toggleFirstRowHeader
+}) => {
+  const files = { base, merge };
+  const hasData = (slot) => files[slot].data.rows.length > 0;
+
   return (
-    <ErrorMessage>
-      選択したファイル JSON、CSV、GeoJSON、TopoJSONのデータ・フォーマットが正しいか確認してください。
-    </ErrorMessage>
+    <Section
+      step={step}
+      title={config.sections[step].title}
+      subtitle={config.sections[step].subtitle}
+    >
+      <Row>
+        {SLOTS.map(({ slot, dropText, textareaPlaceholder }) => (
+          <Column key={slot}>
+            <FileHandler
+              onChange={(fileData) => setData(slot, fileData)}
+              onError={() => setError(slot)}
+              fileName={files[slot].fileName}
+              dropText={dropText}
+              textareaPlaceholder={textareaPlaceholder}
+              isActive={slot === 'base' || hasData('base')}
+            />
+            {errors[slot] && (
+              <ErrorMessage>
+                選択したファイル JSON、CSV、GeoJSON、TopoJSONのデータ・フォーマットが正しいか確認してください。
+              </ErrorMessage>
+            )}
+          </Column>
+        ))}
+      </Row>
+
+      <Row>
+        <Column style={{ textAlign: 'center' }}>
+          File 1
+        </Column>
+        <ButtonWrapper isVisible={hasData('base') && hasData('merge')}>
+          <ButtonLight onClick={swapData}>
+            <SwapIcon width={24} height={24} />
+          </ButtonLight>
+        </ButtonWrapper>
+        <Column style={{ textAlign: 'center' }}>
+          File 2
+        </Column>
+      </Row>
+
+      <Row isVisible={hasData('base') || hasData('merge')}>
+        {SLOTS.map(({ slot, tableStyle }) => (
+          <Column key={slot} isVisible={hasData(slot)} style={tableStyle}>
+            <DataTable data={files[slot].data} />
+            {files[slot].data.type === 'csv' && (
+              <Checkbox
+                style={{ marginTop: '8px' }}
+                checked={files[slot].firstRowHeader}
+                onChange={() => toggleFirstRowHeader(slot)}
+                label="1行目が列名（ラベル）の場合、チェックを入れる"
+              />
+            )}
+          </Column>
+        ))}
+      </Row>
+    </Section>
   );
-}
+};
 
-class FileChooserSection extends PureComponent {
-  renderCsvOptions(fileType) {
-    return (
-      <Checkbox
-        style={{ marginTop: '8px' }}
-        checked={this.props[`${fileType}FirstRowHeader`]}
-        onChange={() => this.props.toggleFirstRowHeader(fileType)}
-        label="1行目が列名（ラベル）の場合、チェックを入れる"
-      />
-    );
-  }
-
-  render() {
-    const {
-      baseData, baseFileName, baseDataError, baseFileType,
-      mergeData, mergeFileName, mergeDataError, mergeFileType
-    } = this.props;
-    const hasBaseData = !!baseData.length;
-    const hasMergeData = !!mergeData.length;
-
-    return (
-      <Section
-        step={step}
-        title={config.sections[step].title}
-        subtitle={config.sections[step].subtitle}
-      >
-        <Row>
-          <Column>
-            <FileHandler
-              onChange={this.props.setBaseData}
-              onError={() => this.props.setError('base')}
-              fileName={baseFileName}
-              dropText="ベースとなるファイルをドラッグ、またはクリックして選択してください"
-              textareaPlaceholder="ベースとなるデータをコピペしてください"
-            />
-            {baseDataError && renderError()}
-          </Column>
-          <Column>
-            <FileHandler
-              onChange={this.props.setMergeData}
-              onError={() => this.props.setError('merge')}
-              fileName={mergeFileName}
-              dropText="結合させるファイルをドラッグ、またはクリックして選択してください"
-              textareaPlaceholder="結合させるデータをコピペしてください"
-              isActive={hasBaseData}
-            />
-            {mergeDataError && renderError()}
-          </Column>
-        </Row>
-
-        <Row>
-          <Column style={{ textAlign: 'center' }}>
-            File 1
-          </Column>
-          <ButtonWrapper isVisible={(hasBaseData && hasMergeData)}>
-            <ButtonLight onClick={this.props.swapData}>
-              <SwapIcon width={24} height={24} />
-            </ButtonLight>
-          </ButtonWrapper>
-          <Column style={{ textAlign: 'center' }}>
-            File 2
-          </Column>
-        </Row>
-
-        <Row isVisible={(hasBaseData || hasMergeData)}>
-          <Column isVisible={hasBaseData}>
-            <DataTable data={this.props.baseData} />
-            {baseFileType.includes('csv') && this.renderCsvOptions('base')}
-          </Column>
-          <Column isVisible={hasMergeData} style={{ marginLeft: 'auto' }}>
-            <DataTable data={this.props.mergeData} />
-            {mergeFileType.includes('csv') && this.renderCsvOptions('merge')}
-          </Column>
-        </Row>
-      </Section>
-    );
-  }
-}
-
-export default connect((state) => ({
-  baseData: state.baseData,
-  baseFileName: state.baseFileName,
-  baseFileType: state.baseFileType,
-  baseDataError: state.baseDataError,
-  baseFirstRowHeader: state.baseFirstRowHeader,
-  mergeData: state.mergeData,
-  mergeFileName: state.mergeFileName,
-  mergeDataError: state.mergeDataError,
-  mergeFileType: state.mergeFileType,
-  mergeFirstRowHeader: state.mergeFirstRowHeader
-}), Actions)(FileChooserSection);
+export default connect(
+  ({ base, merge, errors }) => ({ base, merge, errors }),
+  Actions
+)(FileChooserSection);

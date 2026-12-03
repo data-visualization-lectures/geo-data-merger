@@ -1,7 +1,7 @@
 const Path = require('path');
-const Webpack = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
+const { CleanWebpackPlugin } = require('clean-webpack-plugin');
 
 const Config = require('../config.json');
 
@@ -10,7 +10,7 @@ module.exports = {
     app: Path.resolve(__dirname, '../src/index.js')
   },
   output: {
-    filename: 'js/[name].js'
+    path: Path.resolve(__dirname, '../build')
   },
   optimization: {
     splitChunks: {
@@ -19,6 +19,7 @@ module.exports = {
     }
   },
   plugins: [
+    new CleanWebpackPlugin(),
     new CopyWebpackPlugin({ patterns: [
       {
         from: Path.resolve(__dirname, '../public'),
@@ -28,9 +29,6 @@ module.exports = {
         }
       }
     ]}),
-    new Webpack.ProvidePlugin({
-      config: '~/../config.json'
-    }),
     new HtmlWebpackPlugin({
       inject: true,
       template: Path.resolve(__dirname, '../src/index.html'),
@@ -45,18 +43,14 @@ module.exports = {
   module: {
     rules: [
       {
+        test: /\.js$/,
+        include: Path.resolve(__dirname, '../src'),
+        use: 'babel-loader'
+      },
+      {
         test: /\.mjs$/,
         include: /node_modules/,
         type: 'javascript/auto'
-      },
-      {
-        test: /\.(ico|jpg|jpeg|png|gif|eot|otf|webp|ttf|woff|woff2)(\?.*)?$/,
-        use: {
-          loader: 'file-loader',
-          options: {
-            name: '[path][name].[ext]'
-          }
-        }
       },
       {
         test: /\.svg$/,

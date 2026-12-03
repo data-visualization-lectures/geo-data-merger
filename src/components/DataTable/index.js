@@ -1,6 +1,5 @@
-import React, { PureComponent } from 'react';
+import React, { memo, useMemo } from 'react';
 import ReactTable from 'react-table';
-import PropTypes from 'prop-types';
 import Styled from 'styled-components';
 
 import 'react-table/react-table.css';
@@ -35,43 +34,36 @@ const TableWrapper = Styled.div`
   }
 `;
 
-class DataTable extends PureComponent {
-  render() {
-    const { data, excludeFields } = this.props;
+const renderCell = (cell) => JSON.stringify(cell.value);
+const NO_FIELDS = [];
 
-    const columns = (data.columns || [])
-      // don't show columns we created in the background, don't show excluded fields
-      .filter((col) => col.indexOf('__') !== 0 && !excludeFields.find((fieldName) => fieldName === col))
-      .map((col) => ({
-        Header: col,
-        accessor: col,
-        Cell: (row) => JSON.stringify(row.value)
-      }));
+const DataTable = ({ data, excludeFields = NO_FIELDS }) => {
+  const columns = useMemo(
+    () => data.columns
+      .filter((column) => !excludeFields.includes(column))
+      .map((column) => ({
+        Header: column,
+        // an accessor function, because react-table reads string accessors as paths ("a.b")
+        id: column,
+        accessor: (row) => row[column],
+        Cell: renderCell
+      })),
+    [data.columns, excludeFields]
+  );
 
-    return (
-      <TableWrapper>
-        <ReactTable
-          className="-striped"
-          data={data}
-          columns={columns}
-          showPagination={false}
-          sortable={false}
-          minRows={0}
-          noDataText="↑ Please drop a file to see the result."
-        />
-      </TableWrapper>
-    );
-  }
-}
-
-DataTable.propTypes = {
-  data: PropTypes.arrayOf(PropTypes.object),
-  excludeFields: PropTypes.arrayOf(PropTypes.string)
+  return (
+    <TableWrapper>
+      <ReactTable
+        className="-striped"
+        data={data.rows}
+        columns={columns}
+        showPagination={false}
+        sortable={false}
+        minRows={0}
+        noDataText="↑ Please drop a file to see the result."
+      />
+    </TableWrapper>
+  );
 };
 
-DataTable.defaultProps = {
-  data: [],
-  excludeFields: []
-};
-
-export default DataTable;
+export default memo(DataTable);

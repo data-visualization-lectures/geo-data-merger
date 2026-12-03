@@ -1,20 +1,22 @@
 import createStore from 'unistore';
 
-const Store = createStore({
-  baseData: [],
-  mergeData: [],
-  baseKey: null,
-  mergeKey: null,
-  baseDataError: null,
-  mergeDataError: null,
-  baseFileType: '',
-  baseFileName: '',
-  mergeFileType: '',
-  mergeFileName: '',
-  baseFirstRowHeader: true,
-  mergeFirstRowHeader: true,
+import { createDataset } from '~/utils/dataset';
+
+// state of one of the two files ("base" and "merge")
+export const EMPTY_SLOT = {
+  data: createDataset(),
+  rawData: '',
+  key: '',
+  fileName: '',
+  firstRowHeader: true
+};
+
+export const createAppStore = () => createStore({
+  base: EMPTY_SLOT,
+  merge: EMPTY_SLOT,
+  errors: { base: false, merge: false },
   downloadFormat: null,
   excludeFields: []
 });
 
-export default Store;
+export default createAppStore();

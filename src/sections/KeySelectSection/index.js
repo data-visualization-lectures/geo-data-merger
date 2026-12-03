@@ -1,8 +1,8 @@
-import React, { PureComponent } from 'react';
+import React from 'react';
 import { connect } from 'unistore/react';
-import idx from 'idx';
 import Styled from 'styled-components';
 
+import config from '~/config';
 import Actions from '~/state/Actions';
 import Select from '~/components/Select';
 import Section from '~/components/Section';
@@ -20,58 +20,42 @@ const SelectWrapper = Styled.div`
 
 const step = 1;
 
-class KeySelectSection extends PureComponent {
-  render() {
-    const {
-      baseData, mergeData, baseKey, mergeKey,
-      resultData, excludeFields
-    } = this.props;
-    const baseKeys = idx(baseData, (_) => _.columns) || [];
-    const mergeKeys = idx(mergeData, (_) => _.columns) || [];
-    const isActive = baseData.length > 0;
+const KeySelectSection = ({
+  base, merge, mergedData, excludeFields, setKey
+}) => {
+  const files = { base, merge };
+  const isActive = base.data.rows.length > 0;
 
-    return (
-      <Section
-        step={step}
-        title={config.sections[step].title}
-        subtitle={config.sections[step].subtitle}
-        isActive={isActive}
-      >
-        <Row>
-          <Column>
+  return (
+    <Section
+      step={step}
+      title={config.sections[step].title}
+      subtitle={config.sections[step].subtitle}
+      isActive={isActive}
+    >
+      <Row>
+        {['base', 'merge'].map((slot) => (
+          <Column key={slot}>
             <SelectWrapper>
               <Select
-                options={baseKeys}
-                onChange={this.props.setBaseKey}
+                options={files[slot].data.columns}
+                onChange={(key) => setKey(slot, key)}
                 placeholder="Select key..."
-                disabled={!isActive}
-                value={baseKey || 'default'}
+                disabled={files[slot].data.rows.length === 0}
+                value={files[slot].key || 'default'}
               />
             </SelectWrapper>
           </Column>
-          <Column>
-            <SelectWrapper>
-              <Select
-                options={mergeKeys}
-                onChange={this.props.setMergeKey}
-                placeholder="Select key..."
-                disabled={mergeData.length === 0}
-                value={mergeKey || 'default'}
-              />
-            </SelectWrapper>
-          </Column>
-        </Row>
-        {isActive && <DataTable data={resultData} excludeFields={excludeFields} />}
-      </Section>
-    );
-  }
-}
+        ))}
+      </Row>
+      {isActive && <DataTable data={mergedData} excludeFields={excludeFields} />}
+    </Section>
+  );
+};
 
 export default connect((state) => ({
-  baseData: state.baseData,
-  mergeData: state.mergeData,
-  baseKey: state.baseKey,
-  mergeKey: state.mergeKey,
-  resultData: mergedDataSelector(state),
+  base: state.base,
+  merge: state.merge,
+  mergedData: mergedDataSelector(state),
   excludeFields: state.excludeFields
 }), Actions)(KeySelectSection);

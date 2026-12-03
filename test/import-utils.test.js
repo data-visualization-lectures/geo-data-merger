@@ -2,9 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import {
-  guessDelimiter, parseCsv, parseFile, getColumns
-} from '~/utils/import-utils';
+import { getColumns } from '~/utils/dataset';
+import { guessDelimiter, parseCsv, parseFile } from '~/utils/import-utils';
 
 const read = (file) => fs.readFileSync(path.resolve(import.meta.dirname, '..', file), 'utf8');
 
@@ -40,11 +39,11 @@ describe('guessDelimiter', () => {
 
 describe('parseCsv', () => {
   it('uses the first row as header by default', () => {
-    expect([...parseCsv('a;b\n1;2')]).toEqual([{ a: '1', b: '2' }]);
+    expect(parseCsv('a;b\n1;2')).toEqual([{ a: '1', b: '2' }]);
   });
 
   it('generates column names when the first row is data', () => {
-    expect([...parseCsv('a,b\n1,2', false)]).toEqual([
+    expect(parseCsv('a,b\n1,2', false)).toEqual([
       { column_1: 'a', column_2: 'b' },
       { column_1: '1', column_2: '2' }
     ]);
@@ -61,9 +60,11 @@ describe('getColumns', () => {
 describe('parseFile', () => {
   it('reads csv', () => {
     const { data, rawData } = parseFile('code,pop\n01,500\n');
-    expect(data.type).toBe('csv');
-    expect(data.columns).toEqual(['code', 'pop']);
-    expect([...data]).toEqual([{ code: '01', pop: '500' }]);
+    expect(data).toEqual({
+      type: 'csv',
+      columns: ['code', 'pop'],
+      rows: [{ code: '01', pop: '500' }]
+    });
     expect(rawData).toBe('code,pop\n01,500\n');
   });
 
@@ -71,33 +72,38 @@ describe('parseFile', () => {
     const { data } = parseFile(read('public/data/sample.json'));
     expect(data.type).toBe('json');
     expect(data.columns).toEqual(['color', 'value']);
-    expect(data).toHaveLength(7);
+    expect(data.rows).toHaveLength(7);
   });
 
   it('reads geojson and keeps geometry and id in internal columns', () => {
     const { data } = parseFile(geoJSON);
     expect(data.type).toBe('geojson');
     expect(data.columns).toEqual(['code', 'extra']);
-    expect(data[0]).toEqual({ code: '01', __id: 'a', __geometry: { type: 'Point', coordinates: [1, 2] } });
+    expect(data.rows[0]).toEqual({ code: '01', __id: 'a', __geometry: { type: 'Point', coordinates: [1, 2] } });
   });
 
   it('reads the first object of a topojson file', () => {
     const { data } = parseFile(topoJSON);
     expect(data.type).toBe('topojson');
     expect(data.columns).toEqual(['code']);
-    expect(data[0].__id).toBe('a');
-    expect(data[0].__geometry).toEqual({ type: 'Point', coordinates: [1, 2] });
+    expect(data.rows[0].__id).toBe('a');
+    expect(data.rows[0].__geometry).toEqual({ type: 'Point', coordinates: [1, 2] });
   });
 
   it.each([
     ['an empty json array', read('testdata/empty-array.json')],
     ['an empty json object', read('testdata/empty-object.json')],
     ['an empty csv', read('testdata/empty.csv')],
+    ['a csv header without rows', 'a,b\n'],
     ['a json string', '"abc"'],
-    ['a json number', '5']
+    ['a json number', '5'],
+    ['a json array of values', '[1, null]']
   ])('reports %s as data without a type', (name, text) => {
-    const { data } = parseFile(text);
-    expect(data.type).toBe('');
-    expect(data).toHaveLength(0);
+    expect(parseFile(text).data).toEqual({ type: '', columns: [], rows: [] });
+  });
+
+  it('returns false for geo files it can not read', () => {
+    expect(parseFile('{"type":"FeatureCollection"}')).toBe(false);
+    expect(parseFile('{"type":"Topology"}')).toBe(false);
   });
 });
