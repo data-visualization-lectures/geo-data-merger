@@ -37,7 +37,7 @@ const Subtitle = Styled.div`
   margin: 0 0 16px 0;
   color: ${(props) => (props.isActive ? props.theme.colors.black : props.theme.colors.darkgray)};
   font-size: 15px;
-  line-height: 1.3;
+  line-height: 1.5;
 `;
 
 const Section = ({

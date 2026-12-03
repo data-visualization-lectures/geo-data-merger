@@ -64,7 +64,7 @@ const FileChooserSection = ({
             />
             {errors[slot] && (
               <ErrorMessage>
-                選択したファイル JSON、CSV、GeoJSON、TopoJSONのデータ・フォーマットが正しいか確認してください。
+                ファイルを読み込めませんでした。JSON、CSV、GeoJSON、TopoJSONのいずれかの形式で、内容が正しいか確認してください。
               </ErrorMessage>
             )}
           </Column>
