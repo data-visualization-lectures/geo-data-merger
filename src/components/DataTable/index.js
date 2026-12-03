@@ -34,7 +34,8 @@ const TableWrapper = Styled.div`
   }
 `;
 
-const renderCell = (cell) => JSON.stringify(cell.value);
+// rows without a value for the column (e.g. base rows without a matching merge row) get an empty cell
+const renderCell = (cell) => (cell.value === undefined ? '' : JSON.stringify(cell.value));
 const NO_FIELDS = [];
 
 const DataTable = ({ data, excludeFields = NO_FIELDS }) => {

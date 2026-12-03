@@ -76,9 +76,12 @@ const toggleExcludeField = (state, fieldName) => ({
 
 const toggleFirstRowHeader = (state, slot) => {
   const firstRowHeader = !state[slot].firstRowHeader;
+  const data = datasetFromCsv(state[slot].rawData, firstRowHeader);
 
   return updateSlot(state, slot, {
-    data: datasetFromCsv(state[slot].rawData, firstRowHeader),
+    data,
+    // the column names change with the header row, so the selected key no longer exists
+    key: data.columns[0],
     firstRowHeader
   });
 };

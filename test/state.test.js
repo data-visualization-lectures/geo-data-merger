@@ -131,8 +131,11 @@ describe('toggleFirstRowHeader', () => {
       rows: [{ column_1: 'a', column_2: 'b' }, { column_1: '1', column_2: '2' }]
     });
 
+    expect(store.getState().base.key).toBe('column_1');
+
     toggleFirstRowHeader('base');
     expect(store.getState().base.data.columns).toEqual(['a', 'b']);
+    expect(store.getState().base.key).toBe('a');
   });
 
   it('starts with a header row again for a new file', () => {
