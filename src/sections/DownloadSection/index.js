@@ -74,7 +74,7 @@ const DownloadSection = ({
       <DownloadWrapper>
         <Select
           options={hasData ? formats : []}
-          placeholder="Select format..."
+          placeholder="形式を選択してください"
           onChange={setDownloadFormat}
           disabled={!hasData}
           value={downloadFormat || 'default'}
@@ -87,7 +87,7 @@ const DownloadSection = ({
             disabled={!hasData}
             onClick={() => downloadFile(rows, downloadFormat, excludeFields, outputFileName)}
           >
-            Save
+            保存
           </DownloadButton>
         </DownloadButtonWrapper>
       </DownloadWrapper>

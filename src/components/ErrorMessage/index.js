@@ -22,7 +22,7 @@ const Title = Styled.div`
 const ErrorMessage = ({ children }) => (
   <Wrapper>
     <Inner>
-      <Title>An Error occured.</Title>
+      <Title>エラーが発生しました</Title>
       {children}
     </Inner>
   </Wrapper>

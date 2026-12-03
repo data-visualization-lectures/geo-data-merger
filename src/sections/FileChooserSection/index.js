@@ -73,7 +73,7 @@ const FileChooserSection = ({
 
       <Row>
         <Column style={{ textAlign: 'center' }}>
-          File 1
+          ファイル 1
         </Column>
         <ButtonWrapper isVisible={hasData('base') && hasData('merge')}>
           <ButtonLight onClick={swapData}>
@@ -81,7 +81,7 @@ const FileChooserSection = ({
           </ButtonLight>
         </ButtonWrapper>
         <Column style={{ textAlign: 'center' }}>
-          File 2
+          ファイル 2
         </Column>
       </Row>
 

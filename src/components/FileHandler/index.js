@@ -88,8 +88,8 @@ const FileHandler = ({
   onError,
   fileName,
   isActive = true,
-  dropText = 'Drop file here',
-  textareaPlaceholder = 'Paste data here'
+  dropText = 'ここにファイルをドロップしてください',
+  textareaPlaceholder = 'ここにデータを貼り付けてください'
 }) => {
   const loadText = (text, name) => {
     const result = parseFile(text);

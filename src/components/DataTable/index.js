@@ -61,7 +61,8 @@ const DataTable = ({ data, excludeFields = NO_FIELDS }) => {
         showPagination={false}
         sortable={false}
         minRows={0}
-        noDataText="↑ Please drop a file to see the result."
+        noDataText="↑ ファイルを選択すると結果が表示されます"
+        loadingText="読み込み中..."
       />
     </TableWrapper>
   );

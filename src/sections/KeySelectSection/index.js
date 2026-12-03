@@ -40,7 +40,7 @@ const KeySelectSection = ({
               <Select
                 options={files[slot].data.columns}
                 onChange={(key) => setKey(slot, key)}
-                placeholder="Select key..."
+                placeholder="キーを選択してください"
                 disabled={files[slot].data.rows.length === 0}
                 value={files[slot].key || 'default'}
               />

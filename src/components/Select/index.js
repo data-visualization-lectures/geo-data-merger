@@ -19,7 +19,7 @@ const StyledSelect = styled.select`
 `;
 
 const Select = ({
-  options = [], onChange, placeholder = 'Select...', disabled, value
+  options = [], onChange, placeholder = '選択してください', disabled, value
 }) => (
   <StyledSelect
     onChange={(evt) => onChange(evt.target.value)}
