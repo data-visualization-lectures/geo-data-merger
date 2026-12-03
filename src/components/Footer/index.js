@@ -18,8 +18,6 @@ const Footer = () => (
           <a href="https://funkeinteraktiv.github.io/impressum-datenschutz/imprint.html" target="_blank" rel="noopener noreferrer">Imprint</a> / <a href="https://funkeinteraktiv.github.io/impressum-datenschutz/privacy.html" target="_blank" rel="noopener noreferrer">Privacy</a>
         </div>
       </div>
-      <div className="footer__bot">
-      </div>
     </footer>
   </FooterWrapper>
 );

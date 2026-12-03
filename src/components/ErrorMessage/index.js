@@ -7,7 +7,7 @@ const Wrapper = Styled.div`
   color: white;
   border-radius: 4px;
   margin-top: 8px;
-  display: flex
+  display: flex;
 `;
 
 const Inner = Styled.div`
