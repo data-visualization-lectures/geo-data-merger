@@ -8,7 +8,7 @@
   "defaultDelimiters": [",", ";", "\t"],
   "downloadFormats": ["csv", "json", "geojson", "topojson"],
   "sections": [
-    { "title": "ファイルを選択してください", "subtitle": "JSON、CSV、GeoJSON、TopoJSONファイルを扱うことができます。<br /><strong>ユーザーのデータをどこかのサーバへアップロードすることはありません。</strong>データはすべてはローカル内に留まります。" },
+    { "title": "ファイルを選択してください", "subtitle": "JSON、CSV、GeoJSON、TopoJSONファイルを扱うことができます。" },
     { "title": "キーとなる列の選択", "subtitle": "データを結合するためのキーとなる列を選択してください。" },
     { "title": "ファイルの保存", "subtitle": "最終的な結果に含める列を選択してください。" }
   ]

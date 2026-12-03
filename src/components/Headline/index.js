@@ -23,14 +23,23 @@ const Bold = Styled.span`
 `;
 
 const Subtitle = Styled.div`
-  margin: 10px 0 20px 0;
+  margin: 10px 0 8px 0;
   font-family: ${(props) => props.theme.fonts.mono};
+`;
+
+const Note = Styled.div`
+  margin: 0 0 20px 0;
+  font-size: 15px;
+  line-height: 1.3;
 `;
 
 const Headline = () => (
   <HeadlineWrapper>
     <Title>(Geo) <Bold>DataMerger</Bold></Title>
     <Subtitle>データセットを結合するためのスモール・ツール。</Subtitle>
+    <Note>
+      <strong>ユーザーのデータをどこかのサーバへアップロードすることはありません。</strong>データはすべてはローカル内に留まります。
+    </Note>
   </HeadlineWrapper>
 );
 
