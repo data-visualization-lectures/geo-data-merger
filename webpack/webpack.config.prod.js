@@ -23,7 +23,11 @@ module.exports = merge(common, {
       {
         test: /\.css$/,
         use: [
-          MiniCssExtractPlugin.loader,
+          {
+            loader: MiniCssExtractPlugin.loader,
+            // the stylesheet is emitted to css/, the fonts it references to fonts/
+            options: { publicPath: '../' }
+          },
           'css-loader',
           {
             loader: 'postcss-loader',

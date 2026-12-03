@@ -53,6 +53,13 @@ module.exports = {
         type: 'javascript/auto'
       },
       {
+        test: /\.woff2?$/,
+        type: 'asset/resource',
+        generator: {
+          filename: 'fonts/[name][ext]'
+        }
+      },
+      {
         test: /\.svg$/,
         use: [
           'babel-loader',
