@@ -47,10 +47,14 @@ export const isBaseDataGeo = createSelector(
 export const outputFileNameSelector = createSelector(
   [baseFileNameSelector, mergeFileNameSelector],
   (baseFileName, mergeFileName) => {
-    if (!baseFileName && !mergeFileName) {
+    const names = [baseFileName, mergeFileName]
+      .filter(Boolean)
+      .map((name) => name.substring(0, 10));
+
+    if (!names.length) {
       return 'output';
     }
-    return `merge__${baseFileName.substring(0, 10)}__${mergeFileName.substring(0, 10)}`;
+    return ['merge', ...names].join('__');
   }
 );
 

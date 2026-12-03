@@ -19,11 +19,13 @@ const Title = Styled.div`
   margin-bottom: 5px;
 `;
 
-export default (props) => (
+const ErrorMessage = ({ children }) => (
   <Wrapper>
     <Inner>
       <Title>An Error occured.</Title>
-      {props.children}
+      {children}
     </Inner>
   </Wrapper>
 );
+
+export default ErrorMessage;

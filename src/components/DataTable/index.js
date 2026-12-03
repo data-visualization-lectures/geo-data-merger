@@ -41,7 +41,7 @@ class DataTable extends PureComponent {
 
     const columns = (data.columns || [])
       // don't show columns we created in the background, don't show excluded fields
-      .filter((col) => col.indexOf('__' !== 0) && !excludeFields.find((fieldName) => fieldName === col))
+      .filter((col) => col.indexOf('__') !== 0 && !excludeFields.find((fieldName) => fieldName === col))
       .map((col) => ({
         Header: col,
         accessor: col,

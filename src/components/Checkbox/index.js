@@ -1,7 +1,7 @@
 import React from 'react';
 import Styled from 'styled-components';
 
-const Checkbox = Styled.div`
+const CheckboxWrapper = Styled.div`
   margin-bottom: 8px;
   margin-right: 16px;
   font-weight: 700;
@@ -12,7 +12,7 @@ const Checkbox = Styled.div`
 
   input {
     margin-right: 8px;
-    display: block:
+    display: block;
   }
 `;
 
@@ -21,15 +21,17 @@ const CheckboxLabel = Styled.label`
 `;
 
 /* eslint-disable react/jsx-props-no-spreading */
-export default ({
+const Checkbox = ({
   checked, onChange, label, ...rest
 }) => (
-  <Checkbox {...rest}>
+  <CheckboxWrapper {...rest}>
     <input
       type="checkbox"
       checked={checked}
       onChange={onChange}
     />
     <CheckboxLabel>{label}</CheckboxLabel>
-  </Checkbox>
+  </CheckboxWrapper>
 );
+
+export default Checkbox;

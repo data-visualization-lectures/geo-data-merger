@@ -108,13 +108,15 @@ class FileHandler extends PureComponent {
     const content = evt.target.value;
     const result = parseFile(content);
 
-    if (result) {
-      this.props.onChange({
-        ...result,
-        fileName: '',
-        type: 'copy-paste'
-      });
+    if (!result) {
+      return this.props.onError();
     }
+
+    this.props.onChange({
+      ...result,
+      fileName: '',
+      type: 'copy-paste'
+    });
   }
 
   onDeleteFile(evt) {
@@ -129,13 +131,15 @@ class FileHandler extends PureComponent {
       const content = reader.result;
       const result = parseFile(content);
 
-      if (result) {
-        this.props.onChange({
-          ...result,
-          fileName: file.name,
-          type: file.type
-        });
+      if (!result) {
+        return this.props.onError();
       }
+
+      this.props.onChange({
+        ...result,
+        fileName: file.name,
+        type: file.type
+      });
     };
 
     reader.readAsText(file);

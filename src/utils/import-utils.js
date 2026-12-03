@@ -90,10 +90,10 @@ export function unifyData(data) {
   } else if (isTopoJSON(data)) {
     res = topoJSON2JSON(data);
     type = 'topojson';
-  } else if (data.length && data.columns) {
+  } else if (Array.isArray(data) && data.length && data.columns) {
     type = 'csv';
     res = data;
-  } else if (data.length) {
+  } else if (Array.isArray(data) && data.length) {
     type = 'json';
     res = data;
   }

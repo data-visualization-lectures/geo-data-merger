@@ -1,8 +1,6 @@
 import React, { PureComponent } from 'react';
 import Styled from 'styled-components';
 
-import logoSrc from '../../../public/images/fi-logo.png';
-
 const HeaderWrapper = Styled.header`
   padding: 8px 16px;
 
@@ -22,13 +20,6 @@ const HeaderWrapper = Styled.header`
     margin-left: 1em;
     }
 
-  }
-`;
-
-const Logo = Styled.img`
-  max-height: 38px;
-  @media screen and (min-width: 640px) {
-    max-height: 48px;
   }
 `;
 

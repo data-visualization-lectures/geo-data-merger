@@ -1,4 +1,3 @@
-/* eslint-disable */
 import { parseCsv, getColumns } from '~/utils/import-utils';
 
 const setBaseData = store => (state, fileData) => {
@@ -35,8 +34,11 @@ const setData = (key, store, fileData) => {
   };
 }
 
+const errorTimers = {};
+
 const setError = store => (state, key) => {
-  window.setTimeout(() => {
+  window.clearTimeout(errorTimers[key]);
+  errorTimers[key] = window.setTimeout(() => {
     store.setState({ [`${key}DataError`]: null })
   }, 4500);
 
@@ -57,8 +59,15 @@ const setDownloadFormat = (state, downloadFormat) => {
   return { downloadFormat };
 }
 
+const GEO_FORMATS = ['geojson', 'topojson'];
+
 const swapData = (state) => {
+  // a geo format can only be exported while the base file has geometries
+  const keepsFormat = !GEO_FORMATS.includes(state.downloadFormat)
+    || GEO_FORMATS.includes(state.mergeData.type);
+
   return {
+    downloadFormat: keepsFormat ? state.downloadFormat : state.mergeData.type,
     mergeData: state.baseData,
     baseData: state.mergeData,
     mergeRawData: state.baseRawData,

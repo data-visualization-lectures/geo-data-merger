@@ -25,11 +25,11 @@ class Preview extends PureComponent {
     }
 
     const { data, filetype, excludeFields } = this.props;
-    const dataAsString = getDownloadFileData(data, filetype, excludeFields);
+    const downloadData = getDownloadFileData(data, filetype, excludeFields);
 
     return (
       <PreviewWrapper>
-        <TextArea value={dataAsString.data} readOnly />
+        <TextArea value={downloadData ? downloadData.data : ''} readOnly />
       </PreviewWrapper>
     );
   }
