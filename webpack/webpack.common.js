@@ -2,7 +2,6 @@ const Path = require('path');
 const Webpack = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
-// const BundleAnalyzerPlugin = require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
 
 const Config = require('../config.json');
 
@@ -36,8 +35,7 @@ module.exports = {
       inject: true,
       template: Path.resolve(__dirname, '../src/index.html'),
       meta: Config.meta
-    }),
-    // new BundleAnalyzerPlugin()
+    })
   ],
   resolve: {
     alias: {

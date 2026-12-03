@@ -3,7 +3,6 @@ const Webpack = require('webpack');
 const { merge } = require('webpack-merge');
 const common = require('./webpack.common.js');
 const { CleanWebpackPlugin } = require('clean-webpack-plugin');
-// const ESLintPlugin = require('eslint-webpack-plugin');
 
 const publicPath = process.env.BASENAME || '/';
 
@@ -34,10 +33,6 @@ module.exports = merge(common, {
     new Webpack.DefinePlugin({
       'process.env.NODE_ENV': JSON.stringify('development')
     }),
-    // new ESLintPlugin({
-    //   files: Path.resolve(__dirname, '../src'),
-    //   emitWarning: true
-    // }),
   ],
   module: {
     rules: [
