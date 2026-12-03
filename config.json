@@ -8,7 +8,7 @@
   "defaultDelimiters": [",", ";", "\t"],
   "downloadFormats": ["csv", "json", "geojson", "topojson"],
   "sections": [
-    { "title": "ファイルを選択してください", "subtitle": "JSON、CSV、GeoJSON、TopoJSONファイルを扱うことができます。" },
+    { "title": "ファイルを選択してください", "subtitle": "JSON、CSV、GeoJSON、TopoJSONファイルを扱うことができます。<br />左側（ファイル 1）がベースとなり、右側（ファイル 2）の列がそこへ追加されます。<strong>地図データ（GeoJSON、TopoJSON）として保存する場合は、地図データを左側に指定してください。</strong>" },
     { "title": "キーとなる列の選択", "subtitle": "データを結合するためのキーとなる列を選択してください。" },
     { "title": "ファイルの保存", "subtitle": "最終的な結果に含める列を選択してください。" }
   ]
