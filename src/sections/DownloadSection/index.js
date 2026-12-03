@@ -1,10 +1,10 @@
-import React, { PureComponent } from 'react';
+import React from 'react';
 import Styled from 'styled-components';
 import { connect } from 'unistore/react';
 
+import config from '~/config';
 import { mergedDataSelector, isBaseDataGeo, outputFileNameSelector } from '~/state/Selectors';
-import { downloadFile } from '~/utils';
-
+import { downloadFile, isGeoFormat } from '~/utils';
 import Actions from '~/state/Actions';
 
 import Section from '~/components/Section';
@@ -44,82 +44,58 @@ const SectionDownload = Styled(Section)`
 
 const step = 2;
 
-class DownloadSection extends PureComponent {
-  renderCheckboxes() {
-    return (
-      <CheckboxWrapper>
-        {this.props.mergedData.columns.map((columnName) => (
-          <Checkbox
-            key={`FieldSelect__${columnName}`}
-            checked={this.props.excludeFields.indexOf(columnName) === -1}
-            onChange={() => this.props.toggleExcludeField(columnName)}
-            label={columnName}
-          />
-        ))}
-      </CheckboxWrapper>
-    );
-  }
+const DownloadSection = ({
+  mergedData, downloadFormat, excludeFields, baseIsGeo, outputFileName,
+  setDownloadFormat, toggleExcludeField
+}) => {
+  const { rows, columns } = mergedData;
+  const hasData = rows.length > 0;
+  const formats = config.downloadFormats.filter((format) => baseIsGeo || !isGeoFormat(format));
 
-  render() {
-    const {
-      baseData,
-      setDownloadFormat,
-      mergedData,
-      downloadFormat,
-      excludeFields,
-      baseIsGeo,
-      outputFileName
-    } = this.props;
-
-    const hasData = !!this.props.mergedData.length;
-    const isActive = baseData.length > 0;
-    const formats = baseIsGeo ?
-      config.downloadFormats :
-      config.downloadFormats.filter((d) => !['geojson', 'topojson'].includes(d));
-
-    return (
-      <SectionDownload
-        step={step}
-        title={config.sections[step].title}
-        subtitle={config.sections[step].subtitle}
-        isActive={isActive}
-      >
-        {hasData ? this.renderCheckboxes() : null}
-        <DownloadWrapper>
-          <Select
-            options={!isActive ? [] : formats}
-            placeholder="Select format..."
-            onChange={setDownloadFormat}
-            disabled={!isActive}
-            value={downloadFormat || 'default'}
-          />
-          <Preview
-            data={mergedData}
-            isActive={isActive}
-            filetype={downloadFormat}
-            excludeFields={excludeFields}
-          />
-          <DownloadButtonWrapper>
-            <DownloadButton
-              disabled={!mergedData || !mergedData.length}
-              onClick={() => downloadFile(
-                mergedData,
-                downloadFormat,
-                excludeFields,
-                outputFileName
-              )}
-            >
-              Save
-            </DownloadButton>
-          </DownloadButtonWrapper>
-        </DownloadWrapper>
-      </SectionDownload>
-    );
-  }
-}
+  return (
+    <SectionDownload
+      step={step}
+      title={config.sections[step].title}
+      subtitle={config.sections[step].subtitle}
+      isActive={hasData}
+    >
+      {hasData && (
+        <CheckboxWrapper>
+          {columns.map((column) => (
+            <Checkbox
+              key={column}
+              checked={!excludeFields.includes(column)}
+              onChange={() => toggleExcludeField(column)}
+              label={column}
+            />
+          ))}
+        </CheckboxWrapper>
+      )}
+      <DownloadWrapper>
+        <Select
+          options={hasData ? formats : []}
+          placeholder="Select format..."
+          onChange={setDownloadFormat}
+          disabled={!hasData}
+          value={downloadFormat || 'default'}
+        />
+        {hasData && (
+          <Preview rows={rows} format={downloadFormat} excludeFields={excludeFields} />
+        )}
+        <DownloadButtonWrapper>
+          <DownloadButton
+            disabled={!hasData}
+            onClick={() => downloadFile(rows, downloadFormat, excludeFields, outputFileName)}
+          >
+            Save
+          </DownloadButton>
+        </DownloadButtonWrapper>
+      </DownloadWrapper>
+    </SectionDownload>
+  );
+};
 
 export default connect((state) => ({
-  baseData: state.baseData,
   mergedData: mergedDataSelector(state),
   downloadFormat: state.downloadFormat,
   excludeFields: state.excludeFields,

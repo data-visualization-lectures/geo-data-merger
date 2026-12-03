@@ -1,125 +1,87 @@
-import * as D3Dsv from 'd3-dsv';
-import * as TopoJSON from 'topojson-client';
-import { getType } from '@turf/invariant';
+import { dsvFormat } from 'd3-dsv';
+import { feature } from 'topojson-client';
+
+import config from '~/config';
+import { createDataset, GEOMETRY_COLUMN, ID_COLUMN } from './dataset';
 
 function regexEscape(str) {
   return str.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
 }
 
-function getDelimiterRxp(delim) {
-  const rxp = `^[^\\n\\r]+${regexEscape(delim)}`;
-  return new RegExp(rxp);
-}
-
-export function guessDelimiter(file) {
-  return config.defaultDelimiters.find((delim) => {
-    const rxp = getDelimiterRxp(delim);
-    return rxp.test(file);
+export function guessDelimiter(text) {
+  return config.defaultDelimiters.find((delimiter) => {
+    const firstLineContainsDelimiter = new RegExp(`^[^\\n\\r]+${regexEscape(delimiter)}`);
+    return firstLineContainsDelimiter.test(text);
   }) || ',';
 }
 
-export function parseCsv(file, isFirstRowHeader = true) {
-  let res = false;
+export function parseCsv(text, isFirstRowHeader = true) {
+  const dsv = dsvFormat(guessDelimiter(text));
 
-  try {
-    const delimiter = guessDelimiter(file);
-    const formattedCsv = D3Dsv.dsvFormat(delimiter);
-
-    if (isFirstRowHeader) {
-      res = formattedCsv.parse(file);
-    } else {
-      res = formattedCsv.parseRows(file, (d) => d.reduce((row, item, i) => {
-        row[`column_${i + 1}`] = item; // eslint-disable-line
-        return row;
-      }, {}));
-    }
-  } catch (e) {
-    res = false;
+  if (isFirstRowHeader) {
+    return Array.from(dsv.parse(text));
   }
-  return res;
+
+  return dsv.parseRows(text, (values) => Object.fromEntries(
+    values.map((value, i) => [`column_${i + 1}`, value])
+  ));
 }
 
-export function parseJSON(file) {
-  let res = false;
-
+export function parseJSON(text) {
   try {
-    res = JSON.parse(file);
+    return JSON.parse(text);
   } catch (e) {
-    res = false;
+    return undefined;
   }
-  return res;
 }
 
-export function isGeoJSON(data) {
-  const type = getType(data);
-  return type === 'FeatureCollection';
-}
-
-export function isTopoJSON(data) {
-  const type = getType(data);
-  return type === 'Topology';
-}
-
-export function geoJSON2JSON(geoJSON) {
+export function geoJSON2Rows(geoJSON) {
   return geoJSON.features.map((feat) => ({
     ...feat.properties,
-    __geometry: feat.geometry,
-    __id: feat.id
+    [GEOMETRY_COLUMN]: feat.geometry,
+    [ID_COLUMN]: feat.id
   }));
 }
 
-export function topoJSON2JSON(topoJSON) {
+export function topoJSON2Rows(topoJSON) {
   const objectName = Object.keys(topoJSON.objects)[0];
-  const geoJSON = TopoJSON.feature(topoJSON, topoJSON.objects[objectName]);
-  return geoJSON2JSON(geoJSON);
+  return geoJSON2Rows(feature(topoJSON, topoJSON.objects[objectName]));
 }
 
-export function getColumns(data) {
-  return data
-    .reduce((prev, curr) => [...new Set(prev.concat(Object.keys(curr)))], [])
-    .filter((col) => col.indexOf('__') !== 0);
-}
+const isRow = (value) => value !== null && typeof value === 'object';
 
-export function unifyData(data) {
-  let res = [];
-  let type = '';
-
-  if (isGeoJSON(data)) {
-    res = geoJSON2JSON(data);
-    type = 'geojson';
-  } else if (isTopoJSON(data)) {
-    res = topoJSON2JSON(data);
-    type = 'topojson';
-  } else if (data.length && data.columns) {
-    type = 'csv';
-    res = data;
-  } else if (data.length) {
-    type = 'json';
-    res = data;
+export function datasetFromJSON(json) {
+  if (json.type === 'FeatureCollection') {
+    return createDataset(geoJSON2Rows(json), 'geojson');
   }
 
-  res.columns = getColumns(res);
-  res.type = type;
+  if (json.type === 'Topology') {
+    return createDataset(topoJSON2Rows(json), 'topojson');
+  }
 
-  return res;
+  if (Array.isArray(json) && json.length && json.every(isRow)) {
+    return createDataset(json, 'json');
+  }
+
+  return createDataset();
 }
 
-export function parseFile(file) {
-  const jsonData = parseJSON(file) || parseCsv(file);
+export function datasetFromCsv(text, isFirstRowHeader = true) {
+  const rows = parseCsv(text, isFirstRowHeader);
+  return rows.length ? createDataset(rows, 'csv') : createDataset();
+}
 
-  if (!jsonData) {
-    // file is not json or csv
+// Returns { data, rawData } or false if the text can not be read at all.
+// Text that can be read but holds no tabular data results in a dataset without a type.
+export function parseFile(text) {
+  try {
+    const json = parseJSON(text);
+
+    return {
+      data: json ? datasetFromJSON(json) : datasetFromCsv(text),
+      rawData: text
+    };
+  } catch (e) {
     return false;
   }
-
-  return {
-    data: unifyData(jsonData),
-    rawData: file
-  };
 }
-
-export default {
-  parseFile,
-  getColumns,
-  unifyData
-};

@@ -1,44 +1,6 @@
-import React, { PureComponent } from 'react';
 import Styled from 'styled-components';
 
-import logoSrc from '../../../public/images/fi-logo.png';
-
-const HeaderWrapper = Styled.header`
+// placeholder that keeps the space of the shared site header, which is injected by an external script
+export default Styled.header`
   padding: 8px 16px;
-
-  a {
-    display: flex;
-    align-items: center;
-    text-decoration: none;
-    color: ${(props) => props.theme.colors.black}
-    font-weight: 300;
-    }
-
-  a:hover, a:visited, a:active {
-    color: inherit;  
-   }
-
-  span {
-    margin-left: 1em;
-    }
-
-  }
 `;
-
-const Logo = Styled.img`
-  max-height: 38px;
-  @media screen and (min-width: 640px) {
-    max-height: 48px;
-  }
-`;
-
-class Header extends PureComponent {
-  render() {
-    return (
-      <HeaderWrapper>
-      </HeaderWrapper>
-    );
-  }
-}
-
-export default Header;

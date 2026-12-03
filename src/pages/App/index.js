@@ -1,4 +1,4 @@
-import React, { PureComponent } from 'react';
+import React from 'react';
 import Styled from 'styled-components';
 
 import Headline from '~/components/Headline';
@@ -22,21 +22,17 @@ const AppInner = Styled.div`
   width: 100%;
 `;
 
-class App extends PureComponent {
-  render() {
-    return (
-      <AppWrapper>
-        <Header />
-        <AppInner>
-          <Headline />
-          <FileChooserSection />
-          <KeySelectSection />
-          <DownloadSection />
-        </AppInner>
-        <Footer />
-      </AppWrapper>
-    );
-  }
-}
+const App = () => (
+  <AppWrapper>
+    <Header />
+    <AppInner>
+      <Headline />
+      <FileChooserSection />
+      <KeySelectSection />
+      <DownloadSection />
+    </AppInner>
+    <Footer />
+  </AppWrapper>
+);
 
 export default App;

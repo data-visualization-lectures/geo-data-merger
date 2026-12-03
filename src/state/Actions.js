@@ -1,108 +1,95 @@
-/* eslint-disable */
-import { parseCsv, getColumns } from '~/utils/import-utils';
+import { datasetFromCsv, isGeoFormat } from '~/utils';
+import { EMPTY_SLOT } from './Store';
 
-const setBaseData = store => (state, fileData) => {
-  const data = setData('base', store, fileData);
-  const isDelete = fileData === null;
+const ERROR_DURATION = 4500;
+const errorTimers = {};
 
-  return {
-    ...data,
-    downloadFormat: isDelete ? null : fileData.data.type,
-  };
-}
+// "slot" is either 'base' or 'merge'
+const updateSlot = (state, slot, changes) => ({
+  [slot]: { ...state[slot], ...changes }
+});
 
-const setMergeData = store => (state, fileData) => {
-  const data = setData('merge', store, fileData);
+const withError = (state, slot, hasError) => ({
+  errors: { ...state.errors, [slot]: hasError }
+});
 
-  return data;
-}
+// shows the error of a slot for a few seconds
+const setError = (store) => (state, slot) => {
+  window.clearTimeout(errorTimers[slot]);
+  errorTimers[slot] = window.setTimeout(() => {
+    store.setState(withError(store.getState(), slot, false));
+  }, ERROR_DURATION);
 
-// helper function used by setBaseData and setMergeData actions
-const setData = (key, store, fileData) => {
-  const isDelete = fileData === null;
-  const isValid = !isDelete && fileData.data && fileData.data.type;
+  return withError(state, slot, true);
+};
 
-  if (!isValid && !isDelete) {
-    return setError(store)(store.getState(), key);
-  }
+// fileData is { data, rawData, fileName } or null to remove the file
+const setData = (store) => (state, slot, fileData) => {
+  const isBase = slot === 'base';
 
-  return {
-    [`${key}RawData`]: isDelete ? [] : fileData.rawData,
-    [`${key}Data`]: isDelete ? [] : fileData.data,
-    [`${key}Key`]: isDelete ? '' : fileData.data.columns[0],
-    [`${key}FileName`]: isDelete ? '' : fileData.fileName,
-    [`${key}FileType`]: isDelete ? '' : fileData.type
-  };
-}
-
-const setError = store => (state, key) => {
-  window.setTimeout(() => {
-    store.setState({ [`${key}DataError`]: null })
-  }, 4500);
-
-  return {
-    [`${key}DataError`]: true
-  };
-}
-
-const setBaseKey = (state, key) => {
-  return { baseKey: key };
-}
-
-const setMergeKey = (state, key) => {
-  return { mergeKey: key };
-}
-
-const setDownloadFormat = (state, downloadFormat) => {
-  return { downloadFormat };
-}
-
-const swapData = (state) => {
-  return {
-    mergeData: state.baseData,
-    baseData: state.mergeData,
-    mergeRawData: state.baseRawData,
-    baseRawData: state.mergeRawData,
-    mergeKey: state.baseKey,
-    baseKey: state.mergeKey,
-    mergeFileName: state.baseFileName,
-    baseFileName: state.mergeFileName,
-    mergeFileType: state.baseFileType,
-    baseFileType: state.mergeFileType,
-  };
-}
-
-const toggleExcludeField = (state, fieldName) => {
-  const index = state.excludeFields.indexOf(fieldName)
-
-  if (index === -1) {
+  if (fileData === null) {
     return {
-      excludeFields: state.excludeFields.concat([fieldName])
+      [slot]: EMPTY_SLOT,
+      ...(isBase ? { downloadFormat: null } : {})
     };
   }
-  return {
-    excludeFields: state.excludeFields.filter((d, i) => i !== index)
-  };
-}
 
-const toggleFirstRowHeader = (state, fileType) => {
-  const isFirstRowHeader = !state[`${fileType}FirstRowHeader`];
-  const data = parseCsv(state[`${fileType}RawData`], isFirstRowHeader);
+  const { data, rawData, fileName } = fileData;
 
-  data.columns = getColumns(data);
+  if (!data.type) {
+    return setError(store)(state, slot);
+  }
 
   return {
-    [`${fileType}Data`]: data,
-    [`${fileType}FirstRowHeader`]: isFirstRowHeader
+    [slot]: {
+      ...EMPTY_SLOT,
+      data,
+      rawData,
+      fileName,
+      key: data.columns[0]
+    },
+    ...(isBase ? { downloadFormat: data.type } : {})
   };
-}
+};
 
-export default store => ({
-  setBaseData: setBaseData(store),
-  setMergeData: setMergeData(store),
+const setKey = (state, slot, key) => updateSlot(state, slot, { key });
+
+const setDownloadFormat = (state, downloadFormat) => ({ downloadFormat });
+
+const swapData = (state) => {
+  // a geo format can only be exported while the base file has geometries
+  const newBaseType = state.merge.data.type;
+  const keepsFormat = !isGeoFormat(state.downloadFormat) || isGeoFormat(newBaseType);
+
+  return {
+    base: state.merge,
+    merge: state.base,
+    downloadFormat: keepsFormat ? state.downloadFormat : newBaseType
+  };
+};
+
+const toggleExcludeField = (state, fieldName) => ({
+  excludeFields: state.excludeFields.includes(fieldName)
+    ? state.excludeFields.filter((d) => d !== fieldName)
+    : [...state.excludeFields, fieldName]
+});
+
+const toggleFirstRowHeader = (state, slot) => {
+  const firstRowHeader = !state[slot].firstRowHeader;
+  const data = datasetFromCsv(state[slot].rawData, firstRowHeader);
+
+  return updateSlot(state, slot, {
+    data,
+    // the column names change with the header row, so the selected key no longer exists
+    key: data.columns[0],
+    firstRowHeader
+  });
+};
+
+export default (store) => ({
+  setData: setData(store),
   setError: setError(store),
-  setBaseKey,
-  setMergeKey,
+  setKey,
   setDownloadFormat,
   swapData,
   toggleExcludeField,

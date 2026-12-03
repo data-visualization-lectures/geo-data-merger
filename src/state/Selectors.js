@@ -1,61 +1,42 @@
 import { createSelector } from 'reselect';
-import { map } from 'd3-collection';
-import { getColumns } from '~/utils';
 
-const baseDataSelector = (state) => state.baseData;
-const mergeDataSelector = (state) => state.mergeData;
-const baseKeySelector = (state) => state.baseKey;
-const mergeKeySelector = (state) => state.mergeKey;
-const mergeFileNameSelector = (state) => state.mergeFileName;
-const baseFileNameSelector = (state) => state.baseFileName;
+import { createDataset, isGeoFormat } from '~/utils/dataset';
 
-const mergeDataMapSelector = createSelector(
+const baseDataSelector = (state) => state.base.data;
+const baseKeySelector = (state) => state.base.key;
+const baseFileNameSelector = (state) => state.base.fileName;
+const mergeDataSelector = (state) => state.merge.data;
+const mergeKeySelector = (state) => state.merge.key;
+const mergeFileNameSelector = (state) => state.merge.fileName;
+
+// keys are compared as strings, so that the number 1 of a json file matches the "1" of a csv file
+const mergeRowsByKeySelector = createSelector(
   [mergeDataSelector, mergeKeySelector],
-  (mergeData, mergeKey) => {
-    if (!mergeData || !mergeKey) {
-      return map([], (d) => d);
-    }
-
-    return map(mergeData, (d) => d[mergeKey]);
-  }
+  (mergeData, mergeKey) => new Map(
+    mergeKey ? mergeData.rows.map((row) => [String(row[mergeKey]), row]) : []
+  )
 );
 
 export const mergedDataSelector = createSelector(
-  [baseDataSelector, baseKeySelector, mergeDataMapSelector],
-  (baseData, baseKey, mergeDataMap) => {
-    let res = [];
-
-    if (baseData) {
-      res = baseData.map((d) => {
-        const key = d[baseKey];
-        const addData = mergeDataMap.get(key);
-        return { ...d, ...addData };
-      });
-    }
-
-    res.columns = getColumns(res);
-
-    return res;
-  }
+  [baseDataSelector, baseKeySelector, mergeRowsByKeySelector],
+  (baseData, baseKey, mergeRowsByKey) => createDataset(
+    baseData.rows.map((row) => ({ ...row, ...mergeRowsByKey.get(String(row[baseKey])) })),
+    baseData.type
+  )
 );
 
 export const isBaseDataGeo = createSelector(
   [baseDataSelector],
-  (baseData) => ['geojson', 'topojson'].includes(baseData.type)
+  (baseData) => isGeoFormat(baseData.type)
 );
 
 export const outputFileNameSelector = createSelector(
   [baseFileNameSelector, mergeFileNameSelector],
   (baseFileName, mergeFileName) => {
-    if (!baseFileName && !mergeFileName) {
-      return 'output';
-    }
-    return `merge__${baseFileName.substring(0, 10)}__${mergeFileName.substring(0, 10)}`;
+    const names = [baseFileName, mergeFileName]
+      .filter(Boolean)
+      .map((name) => name.substring(0, 10));
+
+    return names.length ? ['merge', ...names].join('__') : 'output';
   }
 );
-
-export default {
-  mergedDataSelector,
-  isBaseDataGeo,
-  outputFileNameSelector
-};

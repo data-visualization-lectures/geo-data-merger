@@ -1,4 +1,4 @@
-import React, { PureComponent } from 'react';
+import React, { memo, useMemo } from 'react';
 import Styled from 'styled-components';
 
 import { getDownloadFileData } from '~/utils';
@@ -18,21 +18,17 @@ const TextArea = Styled.textarea`
   color: ${(props) => props.theme.colors.black};
 `;
 
-class Preview extends PureComponent {
-  render() {
-    if (!this.props.isActive) {
-      return null;
-    }
+const Preview = ({ rows, format, excludeFields }) => {
+  const downloadData = useMemo(
+    () => getDownloadFileData(rows, format, excludeFields),
+    [rows, format, excludeFields]
+  );
 
-    const { data, filetype, excludeFields } = this.props;
-    const dataAsString = getDownloadFileData(data, filetype, excludeFields);
+  return (
+    <PreviewWrapper>
+      <TextArea value={downloadData ? downloadData.data : ''} readOnly />
+    </PreviewWrapper>
+  );
+};
 
-    return (
-      <PreviewWrapper>
-        <TextArea value={dataAsString.data} readOnly />
-      </PreviewWrapper>
-    );
-  }
-}
-
-export default Preview;
+export default memo(Preview);

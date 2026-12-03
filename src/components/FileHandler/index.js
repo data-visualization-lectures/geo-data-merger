@@ -1,5 +1,4 @@
-import React, { PureComponent } from 'react';
-import PropTypes from 'prop-types';
+import React, { memo } from 'react';
 import Styled from 'styled-components';
 import {
   Tab,
@@ -7,7 +6,7 @@ import {
   TabList,
   TabPanel
 } from 'react-tabs';
-import ReactDropzone from 'react-dropzone';
+import Dropzone from 'react-dropzone';
 
 import FileIcon from 'react-feather/dist/icons/file';
 import CloseIcon from 'react-feather/dist/icons/x';
@@ -16,8 +15,8 @@ import { parseFile } from '~/utils';
 import CopyPasteTarget from './CopyPasteTarget';
 
 const StyledTabs = Styled(Tabs)`
-  opacity: ${(props) => (props.isActive ? 1 : 0.25)};
-  pointer-events: ${(props) => (props.isActive ? 'all' : 'none')};
+  opacity: ${(props) => (props.$isActive ? 1 : 0.25)};
+  pointer-events: ${(props) => (props.$isActive ? 'all' : 'none')};
 `;
 
 const TabContainer = Styled(TabList)`
@@ -36,19 +35,6 @@ const TabContainer = Styled(TabList)`
       background: ${(props) => props.theme.colors.section};
     }
   }
-`;
-
-const Dropzone = Styled(ReactDropzone)`
-  width: 100%;
-  height: 200px;
-  border-radius: 5px;
-  background: ${(props) => props.theme.colors.section};
-  padding: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  overflow: hidden;
 `;
 
 const FileWrapper = Styled.div`
@@ -81,7 +67,7 @@ const CloseIconWrapper = Styled.div`
   border-radius: 50%;
   padding: 5px;
   display: flex;
-  jusitfy-content: center;
+  justify-content: center;
   align-items: center;
   cursor: pointer;
 
@@ -95,119 +81,76 @@ const FileName = Styled.div`
   margin-top: 10px;
 `;
 
-class FileHandler extends PureComponent {
-  onDrop(acceptedFiles) {
-    if (!acceptedFiles.length) {
-      return this.props.onError();
+const ACCEPTED_EXTENSIONS = ['.geojson', '.csv', '.json', '.topojson'];
+
+const FileHandler = ({
+  onChange,
+  onError,
+  fileName,
+  isActive = true,
+  dropText = 'Drop file here',
+  textareaPlaceholder = 'Paste data here'
+}) => {
+  const loadText = (text, name) => {
+    const result = parseFile(text);
+
+    if (!result) {
+      onError();
+      return;
     }
 
-    this.readFile(acceptedFiles[0]);
-  }
+    onChange({ ...result, fileName: name });
+  };
 
-  onPaste(evt) {
-    const content = evt.target.value;
-    const result = parseFile(content);
-
-    if (result) {
-      this.props.onChange({
-        ...result,
-        fileName: '',
-        type: 'copy-paste'
-      });
+  const onDrop = ([file]) => {
+    if (!file) {
+      onError();
+      return;
     }
-  }
 
-  onDeleteFile(evt) {
-    evt.preventDefault();
-    this.props.onChange(null);
-  }
-
-  readFile(file) {
     const reader = new FileReader();
-
-    reader.onload = () => {
-      const content = reader.result;
-      const result = parseFile(content);
-
-      if (result) {
-        this.props.onChange({
-          ...result,
-          fileName: file.name,
-          type: file.type
-        });
-      }
-    };
-
+    reader.onload = () => loadText(reader.result, file.name);
     reader.readAsText(file);
-  }
+  };
 
-  renderFile() {
-    if (!this.props.fileName) {
-      return (
-        <>
-          {this.props.dropText}
-        </>
-      );
-    }
+  const onDeleteFile = (evt) => {
+    // keep the click from opening the file dialog of the surrounding dropzone
+    evt.stopPropagation();
+    onChange(null);
+  };
 
-    return (
-      <FileWrapper>
-        <CloseIconWrapper onClick={(evt) => this.onDeleteFile(evt)}>
-          <CloseIcon size={20} />
-        </CloseIconWrapper>
-        <FileIcon size={48} />
-        <FileName>{this.props.fileName}</FileName>
-      </FileWrapper>
-    );
-  }
-
-  /* eslint-disable react/jsx-props-no-spreading */
-  render() {
-    return (
-      <StyledTabs isActive={this.props.isActive}>
-        <TabContainer>
-          <Tab>ファイルのアップロード</Tab>
-          <Tab>コピー&ペースト</Tab>
-        </TabContainer>
-        <TabPanel>
-          <Dropzone
-            accept={['.geojson', '.csv', '.json', '.topojson']}
-            onDrop={(acceptedFiles) => this.onDrop(acceptedFiles)}
-            multiple={false}
-          >
-            {({ getRootProps, getInputProps }) => (
-              <Drop {...getRootProps()}>
-                <input {...getInputProps()} />
-                {this.renderFile()}
-              </Drop>
-            )}
-          </Dropzone>
-        </TabPanel>
-        <TabPanel>
-          <CopyPasteTarget
-            onChange={(evt) => this.onPaste(evt)}
-            placeholder={this.props.textareaPlaceholder}
-          />
-        </TabPanel>
-      </StyledTabs>
-    );
-  }
-}
-
-FileHandler.propTypes = {
-  onChange: PropTypes.func,
-  onError: PropTypes.func,
-  isActive: PropTypes.bool,
-  dropText: PropTypes.string,
-  textareaPlaceholder: PropTypes.string
+  return (
+    <StyledTabs $isActive={isActive}>
+      <TabContainer>
+        <Tab>ファイルのアップロード</Tab>
+        <Tab>コピー&ペースト</Tab>
+      </TabContainer>
+      <TabPanel>
+        <Dropzone accept={ACCEPTED_EXTENSIONS} onDrop={onDrop} multiple={false}>
+          {({ getRootProps, getInputProps }) => (
+            <Drop {...getRootProps()}>
+              <input {...getInputProps()} />
+              {fileName ? (
+                <FileWrapper>
+                  <CloseIconWrapper onClick={onDeleteFile}>
+                    <CloseIcon size={20} />
+                  </CloseIconWrapper>
+                  <FileIcon size={48} />
+                  <FileName>{fileName}</FileName>
+                </FileWrapper>
+              ) : dropText}
+            </Drop>
+          )}
+        </Dropzone>
+      </TabPanel>
+      <TabPanel>
+        <CopyPasteTarget
+          onChange={(evt) => loadText(evt.target.value, '')}
+          placeholder={textareaPlaceholder}
+        />
+      </TabPanel>
+    </StyledTabs>
+  );
 };
 
-FileHandler.defaultProps = {
-  onChange: () => {},
-  onError: () => {},
-  isActive: true,
-  dropText: 'Drop file here',
-  textareaPlaceholder: 'Paste data here'
-};
-
-export default FileHandler;
+export default memo(FileHandler);

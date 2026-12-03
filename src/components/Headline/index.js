@@ -1,9 +1,9 @@
-import React, { Fragment } from 'react';
+import React from 'react';
 import Styled from 'styled-components';
 
 import { media } from '~/styles/Utils';
 
-const Headline = Styled.div`
+const HeadlineWrapper = Styled.div`
   text-align: center;
   margin-bottom: 50px;
 `;
@@ -27,11 +27,11 @@ const Subtitle = Styled.div`
   font-family: ${(props) => props.theme.fonts.mono};
 `;
 
-export default () => (
-  <>
-    <Headline>
-      <Title>(Geo) <Bold>DataMerger</Bold></Title>
-      <Subtitle>データセットを結合するためのスモール・ツール。</Subtitle>
-    </Headline>
-  </>
+const Headline = () => (
+  <HeadlineWrapper>
+    <Title>(Geo) <Bold>DataMerger</Bold></Title>
+    <Subtitle>データセットを結合するためのスモール・ツール。</Subtitle>
+  </HeadlineWrapper>
 );
+
+export default Headline;
