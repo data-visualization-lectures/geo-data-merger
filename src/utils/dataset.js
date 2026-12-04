@@ -24,6 +24,15 @@ export function createDataset(rows = [], type = '') {
   return { rows, columns: getColumns(rows), type };
 }
 
+// Keys are compared as text, so that the number 1 of a json file matches the "1" of a csv file.
+// Codes made of digits only are compared without leading zeros: spreadsheets tend to drop
+// them, which would keep "01" from matching 1.
+export function normalizeKey(value) {
+  const text = String(value).trim();
+
+  return /^\d+$/.test(text) ? text.replace(/^0+(?=\d)/, '') : text;
+}
+
 export function omit(obj, props = []) {
   return Object.fromEntries(
     Object.entries(obj).filter(([key]) => !props.includes(key))

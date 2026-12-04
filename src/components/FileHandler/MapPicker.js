@@ -104,10 +104,7 @@ const MapPicker = ({ maps, fileName, onChange }) => {
         <Note $isError>地図データを取得できませんでした。時間をおいてもう一度お試しください。</Note>
       )}
       {status === 'idle' && selected && (
-        <Note>
-          {selected.hint}<br />
-          結合するデータ側のコードは、桁数と先頭の 0 の有無を地図データに合わせてください。
-        </Note>
+        <Note>{selected.hint}</Note>
       )}
     </Wrapper>
   );

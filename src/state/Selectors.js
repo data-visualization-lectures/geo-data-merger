@@ -1,6 +1,6 @@
 import { createSelector } from 'reselect';
 
-import { createDataset, isGeoFormat } from '~/utils/dataset';
+import { createDataset, isGeoFormat, normalizeKey } from '~/utils/dataset';
 
 const baseDataSelector = (state) => state.base.data;
 const baseKeySelector = (state) => state.base.key;
@@ -9,18 +9,23 @@ const mergeDataSelector = (state) => state.merge.data;
 const mergeKeySelector = (state) => state.merge.key;
 const mergeFileNameSelector = (state) => state.merge.fileName;
 
-// keys are compared as strings, so that the number 1 of a json file matches the "1" of a csv file
 const mergeRowsByKeySelector = createSelector(
   [mergeDataSelector, mergeKeySelector],
   (mergeData, mergeKey) => new Map(
-    mergeKey ? mergeData.rows.map((row) => [String(row[mergeKey]), row]) : []
+    mergeKey ? mergeData.rows.map((row) => [normalizeKey(row[mergeKey]), row]) : []
   )
 );
 
 export const mergedDataSelector = createSelector(
   [baseDataSelector, baseKeySelector, mergeRowsByKeySelector],
   (baseData, baseKey, mergeRowsByKey) => createDataset(
-    baseData.rows.map((row) => ({ ...row, ...mergeRowsByKey.get(String(row[baseKey])) })),
+    baseData.rows.map((row) => {
+      const mergeRow = mergeRowsByKey.get(normalizeKey(row[baseKey]));
+
+      // The base row keeps its own key: a merge column of the same name holds the
+      // same code, but possibly written differently ("01" instead of 1).
+      return mergeRow ? { ...row, ...mergeRow, [baseKey]: row[baseKey] } : row;
+    }),
     baseData.type
   )
 );

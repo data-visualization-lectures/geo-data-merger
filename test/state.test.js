@@ -197,9 +197,26 @@ describe('mergedDataSelector', () => {
 
   it('matches numbers of a json file with the text of a csv file', () => {
     expect(merged('[{"id":1},{"id":2}]', 'id,pop\n1,500').rows).toEqual([
-      { id: '1', pop: '500' },
+      { id: 1, pop: '500' },
       { id: 2 }
     ]);
+  });
+
+  it('ignores leading zeros and surrounding spaces of numeric keys', () => {
+    const base = '[{"id":1},{"id":13},{"id":"047"},{"id":10}]';
+    const { rows } = merged(base, 'id,pop\n01,100\n 13 ,200\n47,300\n010,400');
+
+    expect(rows.map((row) => row.pop)).toEqual(['100', '200', '300', '400']);
+  });
+
+  it('keeps zeros that are not leading and keys that are not numbers', () => {
+    const { rows } = merged('id\n10\n0\nA01\n1.0', 'id,pop\n1,100\n00,200\nA1,300\n1,400');
+
+    expect(rows.map((row) => row.pop)).toEqual([undefined, '200', undefined, undefined]);
+  });
+
+  it('keeps the key of the base row when the merge file has a column of the same name', () => {
+    expect(merged('[{"id":1,"name":"a"}]', 'id,name\n01,b').rows).toEqual([{ id: 1, name: 'b' }]);
   });
 
   it('uses the last merge row of a duplicated key', () => {
