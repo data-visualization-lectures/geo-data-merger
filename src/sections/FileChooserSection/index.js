@@ -4,6 +4,7 @@ import Styled from 'styled-components';
 
 import SwapIcon from '../../../public/images/swap.svg';
 import config from '~/config';
+import maps from '~/maps';
 import Actions from '~/state/Actions';
 import FileHandler from '~/components/FileHandler';
 import DataTable from '~/components/DataTable';
@@ -28,6 +29,7 @@ const step = 0;
 const SLOTS = [
   {
     slot: 'base',
+    maps,
     dropText: 'ベースとなるファイルをドラッグ、またはクリックして選択してください',
     textareaPlaceholder: 'ベースとなるデータをコピペしてください'
   },
@@ -52,7 +54,7 @@ const FileChooserSection = ({
       subtitle={config.sections[step].subtitle}
     >
       <Row>
-        {SLOTS.map(({ slot, dropText, textareaPlaceholder }) => (
+        {SLOTS.map(({ slot, dropText, textareaPlaceholder, maps: slotMaps }) => (
           <Column key={slot}>
             <FileHandler
               onChange={(fileData) => setData(slot, fileData)}
@@ -60,6 +62,7 @@ const FileChooserSection = ({
               fileName={files[slot].fileName}
               dropText={dropText}
               textareaPlaceholder={textareaPlaceholder}
+              maps={slotMaps}
               isActive={slot === 'base' || hasData('base')}
             />
             {errors[slot] && (

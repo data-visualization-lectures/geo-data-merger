@@ -32,6 +32,16 @@ afterEach(() => {
 });
 
 describe('setData', () => {
+  it('preselects the key that comes with a file, if the file has that column', () => {
+    const { store, setData } = setup();
+
+    setData('base', { ...file('a,b\n1,2', 'base.csv'), key: 'b' });
+    expect(store.getState().base.key).toBe('b');
+
+    setData('base', { ...file('a,b\n1,2', 'base.csv'), key: 'missing' });
+    expect(store.getState().base.key).toBe('a');
+  });
+
   it('stores a file, selects its first column as key and the base type as download format', () => {
     const { store, setData } = setup();
 

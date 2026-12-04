@@ -13,6 +13,7 @@ import CloseIcon from 'react-feather/dist/icons/x';
 
 import { parseFile } from '~/utils';
 import CopyPasteTarget from './CopyPasteTarget';
+import MapPicker from './MapPicker';
 
 const StyledTabs = Styled(Tabs)`
   opacity: ${(props) => (props.$isActive ? 1 : 0.25)};
@@ -26,10 +27,11 @@ const TabContainer = Styled(TabList)`
   display: flex;
 
   > .react-tabs__tab {
-    padding: 8px 16px;
+    padding: 8px 12px;
     background: transparent;
     cursor: pointer;
     font-weight: 700;
+    font-size: 14px;
 
     &:hover, &--selected {
       background: ${(props) => props.theme.colors.section};
@@ -87,6 +89,7 @@ const FileHandler = ({
   onChange,
   onError,
   fileName,
+  maps,
   isActive = true,
   dropText = 'ここにファイルをドロップしてください',
   textareaPlaceholder = 'ここにデータを貼り付けてください'
@@ -124,6 +127,7 @@ const FileHandler = ({
       <TabContainer>
         <Tab>ファイルのアップロード</Tab>
         <Tab>コピー&ペースト</Tab>
+        {maps && <Tab>地図データ</Tab>}
       </TabContainer>
       <TabPanel>
         <Dropzone accept={ACCEPTED_EXTENSIONS} onDrop={onDrop} multiple={false}>
@@ -149,6 +153,11 @@ const FileHandler = ({
           placeholder={textareaPlaceholder}
         />
       </TabPanel>
+      {maps && (
+        <TabPanel>
+          <MapPicker maps={maps} fileName={fileName} onChange={onChange} />
+        </TabPanel>
+      )}
     </StyledTabs>
   );
 };

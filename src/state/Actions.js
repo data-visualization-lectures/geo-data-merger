@@ -23,7 +23,8 @@ const setError = (store) => (state, slot) => {
   return withError(state, slot, true);
 };
 
-// fileData is { data, rawData, fileName } or null to remove the file
+// fileData is { data, rawData, fileName, key } or null to remove the file.
+// "key" is optional and preselects the key column.
 const setData = (store) => (state, slot, fileData) => {
   const isBase = slot === 'base';
 
@@ -34,7 +35,7 @@ const setData = (store) => (state, slot, fileData) => {
     };
   }
 
-  const { data, rawData, fileName } = fileData;
+  const { data, rawData, fileName, key } = fileData;
 
   if (!data.type) {
     return setError(store)(state, slot);
@@ -46,7 +47,7 @@ const setData = (store) => (state, slot, fileData) => {
       data,
       rawData,
       fileName,
-      key: data.columns[0]
+      key: data.columns.includes(key) ? key : data.columns[0]
     },
     ...(isBase ? { downloadFormat: data.type } : {})
   };

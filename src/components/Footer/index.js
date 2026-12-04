@@ -14,6 +14,9 @@ const Footer = () => (
           <a target="_blank" href="https://twitter.com/funkeinteraktiv" rel="noopener noreferrer">Funke Interaktiv</a> と <a target="_blank" href="https://webkid.io/" rel="noopener noreferrer">webkid</a> によるプロジェクトです。<a target="_blank" href="https://www.dataviz.jp/" rel="noopener noreferrer">Dataviz.JP</a> が一部を改変しています。
         </div>
         <div className="footer__source">
+          市区町村の地図データは、<a target="_blank" href="https://nlftp.mlit.go.jp/ksj/" rel="noopener noreferrer">国土数値情報（行政区域データ）</a>（国土交通省）を加工して作成しています。
+        </div>
+        <div className="footer__source">
           Geo Data Merger（2018年12月18日）
         </div>
       </div>
