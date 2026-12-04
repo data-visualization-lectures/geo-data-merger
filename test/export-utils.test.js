@@ -44,6 +44,8 @@ describe('getDownloadFileData', () => {
     expect(topo.objects.data.geometries.map((g) => g.properties)).toEqual([
       { code: '01', name: 'A' }, { code: '02', name: 'B, C' }
     ]);
+    // quantized, so that the file does not grow with every decimal of the coordinates
+    expect(topo.transform).toBeDefined();
   });
 
   it('leaves out excluded fields', () => {

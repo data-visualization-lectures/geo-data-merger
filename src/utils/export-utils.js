@@ -6,6 +6,11 @@ import { omit, GEOMETRY_COLUMN, ID_COLUMN } from './dataset';
 
 const JSON_MIME_TYPE = 'text/json;charset=utf-8';
 
+// Coordinates of a topojson file are rounded to a grid of this many steps per axis.
+// It keeps the file about as small as a geojson file is large, at a precision of
+// a millionth of the extent of the data.
+const TOPOJSON_QUANTIZATION = 1e6;
+
 const toPlainRow = (row) => omit(row, [GEOMETRY_COLUMN, ID_COLUMN]);
 
 export function rows2GeoJSON(rows) {
@@ -43,7 +48,7 @@ const FORMATS = {
   topojson: {
     extension: 'topo.json',
     mimeType: JSON_MIME_TYPE,
-    serialize: (rows) => JSON.stringify(topology({ data: rows2GeoJSON(rows) }))
+    serialize: (rows) => JSON.stringify(topology({ data: rows2GeoJSON(rows) }, TOPOJSON_QUANTIZATION))
   }
 };
 
