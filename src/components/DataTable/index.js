@@ -37,6 +37,14 @@ const TableWrapper = Styled.div`
 // rows without a value for the column (e.g. base rows without a matching merge row) get an empty cell
 const renderCell = (cell) => (cell.value === undefined ? '' : JSON.stringify(cell.value));
 const NO_FIELDS = [];
+// the table is a preview, large files would make it slow
+const VISIBLE_ROWS = 20;
+
+const RowCount = Styled.div`
+  margin-top: 6px;
+  font-size: 13px;
+  color: ${(props) => props.theme.colors.darkgray};
+`;
 
 const DataTable = ({ data, excludeFields = NO_FIELDS }) => {
   const columns = useMemo(
@@ -59,11 +67,17 @@ const DataTable = ({ data, excludeFields = NO_FIELDS }) => {
         data={data.rows}
         columns={columns}
         showPagination={false}
+        pageSize={VISIBLE_ROWS}
         sortable={false}
         minRows={0}
         noDataText="↑ ファイルを選択すると結果が表示されます"
         loadingText="読み込み中..."
       />
+      {data.rows.length > VISIBLE_ROWS && (
+        <RowCount>
+          全 {data.rows.length.toLocaleString('ja-JP')} 行のうち、先頭の {VISIBLE_ROWS} 行を表示しています。
+        </RowCount>
+      )}
     </TableWrapper>
   );
 };

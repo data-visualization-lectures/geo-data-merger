@@ -18,15 +18,32 @@ const TextArea = Styled.textarea`
   color: ${(props) => props.theme.colors.black};
 `;
 
+const Note = Styled.div`
+  margin-top: 8px;
+  font-size: 13px;
+  color: ${(props) => props.theme.colors.darkgray};
+`;
+
+// a textarea gets sluggish with megabytes of text, and nobody reads that much
+const MAX_PREVIEW_LENGTH = 20000;
+
 const Preview = ({ rows, format, excludeFields }) => {
   const downloadData = useMemo(
     () => getDownloadFileData(rows, format, excludeFields),
     [rows, format, excludeFields]
   );
 
+  const text = downloadData ? downloadData.data : '';
+  const isTruncated = text.length > MAX_PREVIEW_LENGTH;
+
   return (
     <PreviewWrapper>
-      <TextArea value={downloadData ? downloadData.data : ''} readOnly />
+      <TextArea value={isTruncated ? text.slice(0, MAX_PREVIEW_LENGTH) : text} readOnly />
+      {isTruncated && (
+        <Note>
+          プレビューは先頭の {MAX_PREVIEW_LENGTH.toLocaleString('ja-JP')} 文字だけを表示しています。保存されるファイルにはすべてのデータが含まれます。
+        </Note>
+      )}
     </PreviewWrapper>
   );
 };
