@@ -2,6 +2,7 @@ import React from 'react';
 import Styled from 'styled-components';
 
 import Headline from '~/components/Headline';
+import ErrorBoundary from '~/components/ErrorBoundary';
 import FileChooserSection from '~/sections/FileChooserSection';
 import KeySelectSection from '~/sections/KeySelectSection';
 import DownloadSection from '~/sections/DownloadSection';
@@ -27,9 +28,15 @@ const App = () => (
     <Header />
     <AppInner>
       <Headline />
-      <FileChooserSection />
-      <KeySelectSection />
-      <DownloadSection />
+      <ErrorBoundary step={0}>
+        <FileChooserSection />
+      </ErrorBoundary>
+      <ErrorBoundary step={1}>
+        <KeySelectSection />
+      </ErrorBoundary>
+      <ErrorBoundary step={2}>
+        <DownloadSection />
+      </ErrorBoundary>
     </AppInner>
     <Footer />
   </AppWrapper>

@@ -12,6 +12,7 @@ import Section from '~/components/Section';
 import ButtonLight from '~/components/ButtonLight';
 import Row from '~/components/Row';
 import Column from '~/components/Column';
+import ErrorBoundary from '~/components/ErrorBoundary';
 import ErrorMessage from '~/components/ErrorMessage';
 import Checkbox from '~/components/Checkbox';
 
@@ -91,7 +92,9 @@ const FileChooserSection = ({
       <Row isVisible={hasData('base') || hasData('merge')}>
         {SLOTS.map(({ slot, tableStyle }) => (
           <Column key={slot} isVisible={hasData(slot)} style={tableStyle}>
-            <DataTable data={files[slot].data} />
+            <ErrorBoundary>
+              <DataTable data={files[slot].data} />
+            </ErrorBoundary>
             {files[slot].data.type === 'csv' && (
               <Checkbox
                 style={{ marginTop: '8px' }}
