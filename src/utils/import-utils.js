@@ -3,6 +3,7 @@ import { feature } from 'topojson-client';
 
 import config from '~/config';
 import { createDataset, GEOMETRY_COLUMN, ID_COLUMN } from './dataset';
+import { isValidGeometry } from './geometry';
 
 function regexEscape(str) {
   return str.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
@@ -71,16 +72,28 @@ export function datasetFromCsv(text, isFirstRowHeader = true) {
   return rows.length ? createDataset(rows, 'csv') : createDataset();
 }
 
-// Returns { data, rawData } or false if the text can not be read at all.
+// Every column can become the key, and keys are compared as text. This throws for the rare
+// objects without a text representation, e.g. { "toString": 1 }.
+function assertTextValues({ rows, columns }) {
+  rows.forEach((row) => columns.forEach((column) => String(row[column])));
+}
+
+// Returns { data, rawData } or false if the text can not be read at all
+// or holds broken geometries.
 // Text that can be read but holds no tabular data results in a dataset without a type.
 export function parseFile(text) {
   try {
     const json = parseJSON(text);
 
-    return {
-      data: json ? datasetFromJSON(json) : datasetFromCsv(text),
-      rawData: text
-    };
+    const data = json ? datasetFromJSON(json) : datasetFromCsv(text);
+
+    if (!data.rows.every((row) => isValidGeometry(row[GEOMETRY_COLUMN]))) {
+      return false;
+    }
+
+    assertTextValues(data);
+
+    return { data, rawData: text };
   } catch (e) {
     return false;
   }

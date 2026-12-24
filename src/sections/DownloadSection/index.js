@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Styled from 'styled-components';
 import { connect } from 'unistore/react';
 
@@ -12,6 +12,7 @@ import Select from '~/components/Select';
 import Button from '~/components/Button';
 import Checkbox from '~/components/Checkbox';
 import Preview from '~/components/Preview';
+import ErrorMessage from '~/components/ErrorMessage';
 
 const DownloadWrapper = Styled.div`
   display: flex;
@@ -48,9 +49,21 @@ const DownloadSection = ({
   mergedData, downloadFormat, excludeFields, baseIsGeo, outputFileName,
   setDownloadFormat, toggleExcludeField
 }) => {
+  const [hasSaveError, setHasSaveError] = useState(false);
   const { rows, columns } = mergedData;
   const hasData = rows.length > 0;
   const formats = config.downloadFormats.filter((format) => baseIsGeo || !isGeoFormat(format));
+
+  useEffect(() => setHasSaveError(false), [rows, downloadFormat, excludeFields]);
+
+  const onSave = () => {
+    try {
+      downloadFile(rows, downloadFormat, excludeFields, outputFileName);
+      setHasSaveError(false);
+    } catch (e) {
+      setHasSaveError(true);
+    }
+  };
 
   return (
     <SectionDownload
@@ -85,11 +98,16 @@ const DownloadSection = ({
         <DownloadButtonWrapper>
           <DownloadButton
             disabled={!hasData}
-            onClick={() => downloadFile(rows, downloadFormat, excludeFields, outputFileName)}
+            onClick={onSave}
           >
             保存
           </DownloadButton>
         </DownloadButtonWrapper>
+        {hasSaveError && (
+          <ErrorMessage>
+            ファイルを保存できませんでした。別の形式を選択するか、ファイルの内容を確認してください。
+          </ErrorMessage>
+        )}
       </DownloadWrapper>
     </SectionDownload>
   );

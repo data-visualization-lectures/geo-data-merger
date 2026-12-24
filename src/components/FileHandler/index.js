@@ -113,6 +113,7 @@ const FileHandler = ({
 
     const reader = new FileReader();
     reader.onload = () => loadText(reader.result, file.name);
+    reader.onerror = () => onError();
     reader.readAsText(file);
   };
 
